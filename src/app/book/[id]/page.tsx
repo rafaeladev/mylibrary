@@ -1,15 +1,11 @@
 "use client";
 import BookDetails from "@/components/BookDetails";
 import PageTitle from "@/components/PageTitle";
-import { FC } from "react";
+import { useParams } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
 
-interface pageProps {
-  params: { id: number };
-}
-
-const page: FC<pageProps> = ({ params }) => {
-  const bookId = params.id;
+const Page = () => {
+  const bookId = Number(useParams<{ id: string }>()?.id);
 
   return (
     <SessionProvider>
@@ -21,4 +17,4 @@ const page: FC<pageProps> = ({ params }) => {
   );
 };
 
-export default page;
+export default Page;

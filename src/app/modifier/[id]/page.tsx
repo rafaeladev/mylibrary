@@ -5,14 +5,10 @@ import axios from "axios";
 import PageTitle from "@/components/PageTitle";
 import type { EditableBook } from "@/lib/bookForm";
 import { SessionProvider } from "next-auth/react";
+import { useParams } from "next/navigation";
 
-interface pageProps {
-  params: { id: number };
-}
-
-const Page: React.FC<pageProps> = ({ params }) => {
-  // Your component logic here
-  const bookId = params.id;
+const Page = () => {
+  const bookId = Number(useParams<{ id: string }>()?.id);
 
   // Gestion edition
   const [selectedBook, setSelectedBook] = useState<EditableBook | null>(null);

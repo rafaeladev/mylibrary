@@ -17,13 +17,6 @@ import { buttonVariants } from "@/components/ui/button";
 import Image from "next/image";
 import DeleteBookModal from "./DeleteBookModal";
 
-interface NextConfig {
-  publicRuntimeConfig: {
-    basePath: string;
-    // Autres configurations ici
-  };
-}
-
 interface CardCompProps {
   /** Affiche les boutons Modifier et Supprimer (livre de l'utilisateur connecté). */
   canEdit: boolean;
@@ -65,7 +58,7 @@ function BookCard({
   status,
   rate,
 }: CardCompProps) {
-  let authorsName: (string | JSX.Element)[] = authors;
+  let authorsName: (string | React.JSX.Element)[] = authors;
 
   if (authors.length > 1) {
     authorsName = authors.map((name, index) => <li key={index}>{name}</li>);

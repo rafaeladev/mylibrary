@@ -1,14 +1,12 @@
 // next.config.js
 const nextConfig = {
   images: {
-    domains: [
-      "books.google.com",
-      "images-na.ssl-images-amazon.com",
-      "covers.openlibrary.org",
+    // Pas de protocole imposé : des couvertures anciennes sont en http.
+    remotePatterns: [
+      { hostname: "books.google.com" },
+      { hostname: "images-na.ssl-images-amazon.com" },
+      { hostname: "covers.openlibrary.org" },
     ],
-  },
-  publicRuntimeConfig: {
-    basePath: process.env.BASE_PATH || "",
   },
 };
 
