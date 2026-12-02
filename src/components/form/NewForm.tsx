@@ -1,15 +1,11 @@
 "use client";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { set, useForm } from "react-hook-form";
-import * as z from "zod";
-import { useState, useEffect, useCallback, useRef } from "react";
-import axios from "axios";
+import { useForm } from "react-hook-form";
 import Image from "next/image";
 import Link from "next/link";
+import { Search, RefreshCw } from "lucide-react";
 
-import { Search, RefreshCw, Check } from "lucide-react";
-
-//======== Shadcn ui components ==========//
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Form,
@@ -20,421 +16,101 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
 import { Input } from "@/components/ui/input";
-
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-
 import { Checkbox } from "@/components/ui/checkbox";
-
 import { Progress } from "@/components/ui/progress";
-
 import { Textarea } from "@/components/ui/textarea";
 
-//======== Shadcn ui components ==========//
-
-import { useSession } from "next-auth/react";
-
-// Form components
+import {
+  bookFormSchema,
+  bookToFormValues,
+  type BookFormValues,
+  type EditableBook,
+} from "@/lib/bookForm";
+import { saveBook } from "@/lib/saveBook";
 import TypeSelect from "./TypeSelect";
 import CategorySelect from "./CategorySelect";
-import SearchCover from "./SearchCover";
 import AuthorsSelect from "./AuthorsSelect";
 import StarRatingInput from "./StarRatingInput";
 import SuccessModal from "../SuccessModal";
+import { useCoverSearch } from "./useCoverSearch";
+import { useAuthors } from "./useAuthors";
 
-//Interface
-interface Author {
-  id?: number;
-  name: string;
-  value?: string;
-}
-
-interface Book {
-  id: number;
-  title: string;
-  description: string;
-  imgUrl: string;
-  favorite: boolean;
-  authors: string[];
-  type: string;
-  category: string;
-  status: boolean;
-  rate: number;
-}
+const DEFAULT_COVER = "/default-placeholder.png";
 
 interface NewFormProps {
-  selectedBook?: Book | null;
+  /** Livre à modifier ; absent ou null pour un ajout. */
+  selectedBook?: EditableBook | null;
 }
 
-// Controle du formulaire
-const formSchema = z.object({
-  coverShow: z.string(),
-  title: z.string().min(2, {
-    message: "Title must be at least 2 characters.",
-  }),
-  // imgUrl: z.string().min(10, {
-  //   message: "imgUrl must be at least 10 characters.",
-  // }),
-  imgUrl: z.string(),
-  authors: z.string().array().nonempty(),
-  rate: z.preprocess(
-    (a) => parseInt(a as string, 10),
-    z.number().min(0).max(5, {
-      message: "Description must be at least 50 characters.",
-    }),
-  ),
-  description: z.string().min(5, {
-    message: "Description must be at least 50 characters.",
-  }),
-  type: z.string({
-    required_error: "Please select a type.",
-  }),
-  category: z.string({
-    required_error: "Please select a category.",
-  }),
-  status: z.boolean({
-    required_error: "You need to select a status.",
-  }),
-  favorite: z.boolean({
-    required_error: "You need to select a favorite.",
-  }),
-});
-
-function NewForm({ selectedBook }: NewFormProps) {
-  // 1. Define your form.
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      coverShow: "",
-      title: "",
-      imgUrl: "",
-      authors: [],
-      rate: 0,
-      description: "",
-      type: undefined,
-      category: undefined,
-      status: true,
-      favorite: false,
-    },
-  });
-  //=============================================================
-  // 2. Define a submit handler.
-
-  const { data: session } = useSession();
-  const id = session?.user?.id;
-
-  // Loading
-  const [isLoading, setIsLoading] = useState(false);
-  // Message submit :
-  const [successMessage, setSuccessMessage] = useState("");
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-
-    // Modifier un livre
-    if (selectedBook) {
-      handleSaveBook();
-      return setSuccessMessage("Le livre a été modifié avec succès!");
-    }
-
-    // Prisma pour créer une nouvelle entrée dans la table Book
-    try {
-      setIsEdition(false);
-      setIsLoading(true);
-      form.setValue("rate", rate);
-
-      const response = await fetch("/api/createBook", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: form.getValues("title"),
-          imgUrl: coverUrl,
-          authors: selectedAuthors.map((value) => value.value),
-          rate: rate,
-          description: form.getValues("description"),
-          type: form.getValues("type"),
-          category: form.getValues("category"),
-          status: form.getValues("status"),
-          favorite: form.getValues("favorite"),
-          id: id,
-        }),
-      });
-
-      if (response.ok) {
-        console.log("Le livre a été enregistré avec succès.");
-        // const responseData = await response.json();
-        setSuccessMessage("Le livre a été sauvegardé avec succès!");
-        setSuccessModalOpen(true);
-        // Réinitialiser le formulaire après un certain délai
-        setTimeout(() => {
-          form.reset({
-            title: "",
-            authors: [],
-            rate: 0,
-            description: "",
-            type: undefined,
-            category: undefined,
-            status: true,
-            favorite: false,
-            imgUrl: "",
-          });
-          setSelectedAuthors([]); // Réinitialiser la liste des auteurs sélectionnés
-          setRate(0); // Réinitialiser la note
-          setCoverUrl("");
-          setCoverShow("");
-        }, 1500);
-        return "Le livre a été enregistré avec succès.";
-      } else {
-        console.error(
-          "Erreur lors de la création du livre :",
-          response.statusText,
-        );
-      }
-    } catch (error) {
-      console.error("Erreur lors de la création du livre :", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  //=============================================================
-  //3. Handle cover search
-  const [loading, setLoading] = useState(false);
-  const [coverUrl, setCoverUrl] = useState<string>("");
-  const [coverShow, setCoverShow] = useState<string>("");
-  // const [imageUrl, setImageUrl] = useState<string>("");
-  const [error, setError] = useState<string | null>(null);
-  const defaultCoverUrl = "/default-placeholder.png";
-  const catImage = "/images/cat2.svg";
-  // Fonction pour chercher couverture
-  const handleSearch = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-
-    try {
-      setLoading(true);
-      // Appel à l'API Google pour récupérer la couverture
-      const bookTitle = form.getValues("title");
-      const response = await axios.get<string>("/api/getBookCover", {
-        params: { bookTitle },
-      });
-
-      if (response.data.length > 0) {
-        setCoverUrl(response.data);
-        setCoverShow(response.data);
-        setError(null);
-        form.setValue("imgUrl", response.data);
-      } else {
-        setCoverUrl("");
-        setCoverShow("");
-        setError(
-          `Aucun résultat trouvé pour la recherche actuelle depuis l'API.`,
-        );
-        form.setValue("imgUrl", defaultCoverUrl);
-      }
-    } catch (error) {
-      console.error(
-        "Erreur lors de la recherche de la couverture du livre",
-        error,
-      );
-      setCoverUrl("");
-      setCoverShow("");
-      setError(
-        `Aucun résultat trouvé pour la recherche actuelle depuis l'API.`,
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fonction pour valider l'ajout par lien externe
-  const handleExternalImageSubmit = () => {
-    // Vérifie si l'URL de l'image est une URL valide
-    const isValidUrl = /^https?:\/\/\S+\.\S+$/.test(coverUrl);
-
-    if (isValidUrl) {
-      // Met à jour l'état coverUrl avec l'URL validée
-      setCoverUrl(coverUrl);
-      setCoverShow(coverUrl);
-      setError(null);
-    } else {
-      setError("Veuillez entrer une URL valide.");
-    }
-  };
-
-  //=============================================================
-  //4. Rate management
-  const [rate, setRate] = useState(0);
-  //=============================================================
-  //5. authors selection management
-  const [authors, setAuthors] = useState<Author[]>([]);
-  const [selectedAuthors, setSelectedAuthors] = useState<Author[]>([]);
-  //=============================================================
-  // Fonction pour chercher la liste d'auteurs dans la BD
-  useEffect(() => {
-    const fetchAuthors = async () => {
-      try {
-        const response = await axios.get<Author[]>("/api/getAuthors");
-        // Tri des auteurs par ordre alphabétique
-        const sortedAuthors = response.data.sort((a, b) =>
-          a.name.localeCompare(b.name),
-        );
-        setAuthors(sortedAuthors);
-      } catch (error) {
-        console.error("Erreur lors de la récupération des auteurs :", error);
-      } finally {
-      }
-    };
-
-    fetchAuthors();
-
-    return () => {
-      setSuccessMessage("");
-    };
-  }, []);
-
-  // Fonction pour ajouter des nouveaux auteurs à la BD
-  const addAuthors = async (inputValue: any) => {
-    try {
-      if (inputValue !== "") {
-        const response = await axios.post("/api/addAuthors", {
-          name: inputValue,
-        });
-
-        if (
-          response.data.error &&
-          response.data.error.includes("unique constraint failed")
-        ) {
-          console.error("L'auteur avec ce nom existe déjà.");
-        } else {
-          setAuthors((prevAuthors) => {
-            const newAuthors = [...prevAuthors, response.data];
-
-            return newAuthors;
-          });
-        }
-      } else {
-        console.error("Le nom de l'auteur ne peut pas être vide.");
-      }
-    } catch (error) {
-      console.error("Erreur lors de l'ajout d'auteurs :", error);
-    }
-  };
-
-  // Fonction pour changer la selection des auteurs
-  const handleAuthorChange = useCallback(
-    (newAuthors: Author[]) => {
-      const authorNames = newAuthors.map((author) => author.value);
-      form.setValue("authors", authorNames as [string, ...string[]]);
-      setSelectedAuthors(newAuthors);
-    },
-    [setSelectedAuthors, form],
+/** Titre de section avec le trait horizontal de la charte du site. */
+function SectionTitle({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative after:absolute after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-[''] ${className}`}
+    >
+      {children}
+    </div>
   );
-  //=============================================================
-  //6. Edit mode management
+}
+
+function NewForm({ selectedBook = null }: NewFormProps) {
+  const isEdition = selectedBook !== null;
+
+  const form = useForm<BookFormValues>({
+    resolver: zodResolver(bookFormSchema),
+    defaultValues: bookToFormValues(selectedBook),
+  });
+
+  const cover = useCoverSearch();
+  const { authors, addAuthor } = useAuthors();
+
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSuccessModalOpen, setSuccessModalOpen] = useState(false);
-  const [isEdition, setIsEdition] = useState(false);
-  // Définissez la fonction pour générer les valeurs par défaut
-  const getDefaultFormValues = () => {
-    if (selectedBook) {
-      setRate(selectedBook.rate);
-      setIsEdition(true);
-      const authorsChange = selectedBook.authors.map((author) => ({
-        value: author,
-        name: author,
-        label: author,
-      }));
-      handleAuthorChange(authorsChange);
-      setCoverUrl(selectedBook.imgUrl);
-      setCoverShow(selectedBook.imgUrl);
-      return {
-        coverShow: selectedBook.imgUrl,
-        title: selectedBook.title,
-        imgUrl: selectedBook.imgUrl,
-        authors: authorsChange.map((auteur_book) => auteur_book.name),
-        rate: selectedBook.rate,
-        description: selectedBook.description,
-        type: selectedBook.type || "",
-        category: selectedBook.category || "",
-        status: selectedBook.status,
-        favorite: selectedBook.favorite,
-      };
-    } else {
-      return {
-        coverShow: "",
-        title: "",
-        imgUrl: "",
-        authors: [],
-        rate: 0,
-        description: "",
-        type: "",
-        category: "",
-        status: false,
-        favorite: false,
-      };
-    }
-  };
 
-  //Fonction pour enregisterr la modification
-  const handleSaveBook = async () => {
+  // Le livre à modifier arrive après le premier rendu : on remplit le formulaire.
+  const { reset } = form;
+  const resetCover = cover.reset;
+  useEffect(() => {
+    reset(bookToFormValues(selectedBook));
+    resetCover(selectedBook?.imgUrl ?? "");
+  }, [selectedBook, reset, resetCover]);
+
+  async function onSubmit(values: BookFormValues) {
+    setSubmitError(null);
     try {
-      setIsLoading(true);
-      const response = await fetch("/api/updateBook", {
-        method: "PUT", // ou "PATCH" en fonction de votre API
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          id: selectedBook?.id,
-          title: form.getValues("title"),
-          imgUrl: coverUrl,
-          authors: selectedAuthors.map((value) => value.name),
-          rate: rate,
-          description: form.getValues("description"),
-          type: form.getValues("type"),
-          category: form.getValues("category"),
-          status: form.getValues("status"),
-          favorite: form.getValues("favorite"),
-        }),
-      });
-
-      if (response.ok) {
-        console.log("Le livre a été mis à jour avec succès.");
-        setSuccessModalOpen(true);
-      } else {
-        console.error(
-          "Erreur lors de la mise à jour du livre :",
-          response.statusText,
-        );
+      await saveBook(values, { bookId: selectedBook?.id });
+      setSuccessModalOpen(true);
+      if (!isEdition) {
+        form.reset(bookToFormValues(null));
+        cover.reset();
       }
     } catch (error) {
-      console.error("Erreur lors de la mise à jour du livre :", error);
-    } finally {
-      setIsLoading(false);
+      setSubmitError((error as Error).message);
     }
-  };
-
-  // Mettez à jour les valeurs par défaut lorsque selectedBook change
-  useEffect(() => {
-    const newDefaultValues = getDefaultFormValues();
-    form.reset({
-      ...newDefaultValues,
-    });
-  }, [selectedBook]);
-  //=============================================================
-  if (isLoading) {
-    return <div>Loading...</div>;
   }
+
+  async function handleCoverSearch() {
+    const url = await cover.searchByTitle(form.getValues("title"));
+    form.setValue("imgUrl", url ?? "");
+  }
+
+  const { isSubmitting } = form.formState;
+
   return (
     <>
       <Form {...form}>
@@ -442,74 +118,47 @@ function NewForm({ selectedBook }: NewFormProps) {
           onSubmit={form.handleSubmit(onSubmit)}
           className="mb-24 grid grid-cols-1 text-left sm:grid-cols-3"
         >
+          {/* Aperçu de la couverture */}
           <div className="mx-auto">
-            {/* Champ de la couverture */}
-            <FormField
-              control={form.control}
-              name="coverShow"
-              render={() => (
-                <FormItem>
-                  <div
-                    className={
-                      "relative after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
+            <SectionTitle>
+              <Label>aperçu</Label>
+            </SectionTitle>
+            <div className="relative border-8 border-solid border-mc-beigeClair">
+              {cover.loading && <Progress value={70} />}
+              <figure className="border-2 border-solid border-mc-gray">
+                {cover.loading ? (
+                  <p>Chargement en cours...</p>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cover.preview || DEFAULT_COVER}
+                    alt={
+                      cover.preview
+                        ? "Couverture du livre"
+                        : "Couverture du livre par défaut"
                     }
-                  >
-                    <FormLabel htmlFor="coverShow">aperçu</FormLabel>
-                  </div>
-                  <div className="relative border-8 border-solid border-mc-beigeClair">
-                    {loading && <Progress value={70} />}
-                    <figure className="border-2 border-solid border-mc-gray">
-                      {/* Couverture par défaut */}
-                      {!loading && !coverShow && (
-                        <img
-                          src={defaultCoverUrl}
-                          alt="Couverture du livre par défaut"
-                          className="book-cover"
-                          width={"200"}
-                          height={"289"}
-                        />
-                      )}
-
-                      {/* On affiche la couverture de l'API */}
-                      {loading && <p>Chargement en cours...</p>}
-                      {coverShow && !loading && (
-                        <img
-                          src={coverShow}
-                          alt="Couverture du livre"
-                          className="book-cover"
-                          width={"200"}
-                          height={"289"}
-                        />
-                      )}
-                    </figure>
-                    <figure className="absolute -left-20 -top-1/2 -z-30 w-16 sm:-left-28 sm:-top-20 sm:w-28">
-                      <Image
-                        src={catImage}
-                        width={114}
-                        height={213}
-                        alt="Chat"
-                      />
-                    </figure>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    className="book-cover"
+                    width={200}
+                    height={289}
+                  />
+                )}
+              </figure>
+              <figure className="absolute -left-20 -top-1/2 -z-30 w-16 sm:-left-28 sm:-top-20 sm:w-28">
+                <Image src="/images/cat2.svg" width={114} height={213} alt="" />
+              </figure>
+            </div>
           </div>
+
           <div className="col-span-2 mt-0">
-            {/* Champ de titre et couverture */}
+            {/* Titre */}
             <FormField
               control={form.control}
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <div
-                    className={
-                      "relative mt-8 after:absolute after:right-0  after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-[''] sm:mt-0"
-                    }
-                  >
-                    <FormLabel htmlFor="title">Titre et couverture</FormLabel>
-                  </div>
+                  <SectionTitle className="mt-8 sm:mt-0">
+                    <FormLabel>Titre et couverture</FormLabel>
+                  </SectionTitle>
                   <FormControl>
                     <Input
                       placeholder="Titre du livre"
@@ -521,130 +170,127 @@ function NewForm({ selectedBook }: NewFormProps) {
                 </FormItem>
               )}
             />
-            {/* Champ de recherche de couverture */}
+
+            {/* Couverture : recherche automatique ou URL saisie */}
             <FormField
               control={form.control}
               name="imgUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormMessage />
                   <p className="mt-6">Image de couverture</p>
                   <div className="flex gap-3">
-                    <Input
-                      type="text"
-                      placeholder="URL de l'image"
-                      {...field}
-                      value={coverUrl}
-                      onChange={(e) => setCoverUrl(e.target.value)}
-                    />
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="URL de l'image"
+                        {...field}
+                      />
+                    </FormControl>
                     <Button
-                      className={buttonVariants({
-                        size: "sm",
-                      })}
-                      onClick={handleSearch}
+                      type="button"
+                      size="sm"
+                      aria-label="Rechercher la couverture à partir du titre"
+                      onClick={handleCoverSearch}
                     >
                       <Search />
                     </Button>
-                    {/* Bouton pour l'ajout par lien externe */}
                     <Button
-                      className={buttonVariants({
-                        size: "sm",
-                        variant: "destructive",
-                      })}
-                      onClick={handleExternalImageSubmit}
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      aria-label="Afficher l'image de cette URL"
+                      onClick={() => cover.applyUrl(field.value)}
                     >
                       <RefreshCw />
                     </Button>
-                    {/* Bouton pour valider l'ajout de l'image */}
-                    {/* <Button
-                      className={buttonVariants({
-                        size: "sm",
-                        variant: "secondary",
-                      })}
-                      onClick={handleExternalImageSubmit}
-                    >
-                      <Check />
-                    </Button> */}
                   </div>
+                  {cover.error && (
+                    <p className="text-sm text-mc-rose">{cover.error}</p>
+                  )}
                   <FormDescription>
-                    {error && <p className="pb-4 text-mc-rose">{error}</p>}
-                    {`Recherchez automatiquement ou rentrez manuaellement l'image
-                    de couverture`}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {/* Champ des auteurs */}
-            <FormField
-              control={form.control}
-              name="authors"
-              render={() => (
-                <FormItem>
-                  <div
-                    className={
-                      "relative mt-10 after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
-                    }
-                  >
-                    <FormLabel htmlFor="authors">Auteur/Autrice(s)</FormLabel>
-                  </div>
-                  <FormControl>
-                    <AuthorsSelect
-                      value={selectedAuthors}
-                      onChange={(selectedAuthors) => {
-                        handleAuthorChange(selectedAuthors);
-                      }}
-                      addAuthors={addAuthors}
-                      authors={authors}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Selectionnez un auteur/autrice(s) pour le livre
+                    Recherchez automatiquement ou saisissez l&apos;URL de la
+                    couverture.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Champ de notation */}
+            {/* Auteurs */}
             <FormField
               control={form.control}
-              name="rate"
-              render={() => (
+              name="authors"
+              render={({ field }) => (
                 <FormItem>
-                  <div
-                    className={
-                      "relative mt-10 after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
-                    }
-                  >
-                    <FormLabel htmlFor="rate">Notation</FormLabel>
-                  </div>
+                  <SectionTitle className="mt-10">
+                    <FormLabel>Auteur/Autrice(s)</FormLabel>
+                  </SectionTitle>
                   <FormControl>
-                    <StarRatingInput value={rate} onChange={setRate} />
+                    <AuthorsSelect
+                      authors={authors}
+                      value={field.value.map((name) => ({
+                        name,
+                        value: name,
+                        label: name,
+                      }))}
+                      onChange={(selected) =>
+                        field.onChange(
+                          selected.map(
+                            (author) =>
+                              (author as { value?: string }).value ??
+                              author.name,
+                          ),
+                        )
+                      }
+                      addAuthors={async (input) => {
+                        const name = await addAuthor(input);
+                        if (name) field.onChange([...field.value, name]);
+                      }}
+                    />
                   </FormControl>
                   <FormDescription>
-                    Cliquez sur les étoiles pour noter le livre
+                    Sélectionnez ou créez les auteurs et autrices du livre.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            {/* Champ de description */}
+
+            {/* Note */}
+            <FormField
+              control={form.control}
+              name="rate"
+              render={({ field }) => (
+                <FormItem>
+                  <SectionTitle className="mt-10">
+                    <FormLabel>Notation</FormLabel>
+                  </SectionTitle>
+                  <FormControl>
+                    <StarRatingInput
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Cliquez sur les étoiles pour noter le livre.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Avis */}
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <div
-                    className={
-                      "relative mt-10 after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
-                    }
-                  >
-                    <FormLabel htmlFor="description">Avis</FormLabel>
-                  </div>
+                  <SectionTitle className="mt-10">
+                    <FormLabel>Avis</FormLabel>
+                  </SectionTitle>
                   <FormControl>
                     <Textarea
-                      placeholder="Ecrivez ici un petite description/sinopsis du livre"
+                      placeholder="Écrivez ici une petite description ou un résumé du livre"
                       className="custom-input"
                       {...field}
                     />
@@ -653,44 +299,28 @@ function NewForm({ selectedBook }: NewFormProps) {
                 </FormItem>
               )}
             />
-            {/*Notation*/}
-            <div
-              className={
-                "relative mt-10 after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
-              }
-            >
+
+            {/* Classification */}
+            <SectionTitle className="mt-10">
               <p className="mb-2 w-fit bg-mc-white pr-2">CLASSIFICATION</p>
-            </div>
+            </SectionTitle>
             <div className="grid-col-1 grid gap-8 sm:grid-cols-2">
-              {/* Champ de type */}
               <FormField
                 control={form.control}
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel htmlFor="type">Type</FormLabel>
-
-                    <FormControl>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue
-                              placeholder={
-                                selectedBook
-                                  ? selectedBook.type
-                                  : "Choisir un type"
-                              }
-                            />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <TypeSelect />
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
+                    <FormLabel>Type</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choisir un type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <TypeSelect />
+                      </SelectContent>
+                    </Select>
                     <FormDescription>
                       Type : BD, Livre, Manga...
                     </FormDescription>
@@ -698,59 +328,42 @@ function NewForm({ selectedBook }: NewFormProps) {
                   </FormItem>
                 )}
               />
-              {/* Champ de category */}
               <FormField
                 control={form.control}
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel htmlFor="category">Catégorie</FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue
-                              placeholder={
-                                selectedBook
-                                  ? selectedBook.category
-                                  : "Choisir une catégorie"
-                              }
-                            />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <CategorySelect />
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormDescription>
-                      <div className="pb-10">
-                        Catégorie : SF, Roman, Fantaisie...
-                      </div>
+                    <FormLabel>Catégorie</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choisir une catégorie" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <CategorySelect />
+                      </SelectContent>
+                    </Select>
+                    <FormDescription className="pb-10">
+                      Catégorie : SF, Roman, Fantaisie...
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <div
-              className={
-                "relative after:absolute  after:right-0 after:top-1/2 after:-z-50 after:h-px after:w-full after:bg-mc-gray after:content-['']"
-              }
-            >
-              <p className="mb-2 w-fit bg-mc-white pr-2 ">EN BREF</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 ">
-              {/* Champ de status */}
+
+            {/* En bref */}
+            <SectionTitle>
+              <p className="mb-2 w-fit bg-mc-white pr-2">EN BREF</p>
+            </SectionTitle>
+            <div className="grid grid-cols-1 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel htmlFor="status">Status</FormLabel>
+                    <FormLabel>Statut</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={(value) =>
@@ -768,70 +381,61 @@ function NewForm({ selectedBook }: NewFormProps) {
                         </div>
                       </RadioGroup>
                     </FormControl>
-                    <FormDescription></FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
-              {/* Champ de coup de coeur */}
               <FormField
                 control={form.control}
                 name="favorite"
                 render={({ field }) => (
-                  <FormItem className="flex align-middle">
-                    <FormLabel
-                      htmlFor="favorite"
-                      className="mt-4 flex flex-col justify-end font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 sm:justify-start"
-                    >
-                      Coup de coeur
-                    </FormLabel>
+                  <FormItem className="flex items-center gap-3 space-y-0 pt-4">
                     <FormControl>
                       <Checkbox
-                        id="favorite"
                         checked={field.value}
-                        onCheckedChange={(checked) => field.onChange(checked)}
+                        onCheckedChange={(checked) =>
+                          field.onChange(checked === true)
+                        }
                       />
                     </FormControl>
-                    <FormDescription></FormDescription>
+                    <FormLabel className="font-medium leading-none">
+                      Coup de cœur
+                    </FormLabel>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
 
+            {submitError && (
+              <p role="alert" className="pt-8 text-mc-rose">
+                {submitError}
+              </p>
+            )}
+
             <div className="flex justify-center gap-6 pt-10 sm:justify-start">
-              {selectedBook ? (
-                <>
-                  <Button
-                    type="submit"
-                    className={buttonVariants({
-                      variant: "secondary",
-                      size: "lg",
-                    })}
-                  >
-                    Sauvegarder
-                  </Button>
-                  <Link href={`/book/${selectedBook.id}`}>
-                    <button
-                      className={buttonVariants({
-                        size: "lg",
-                        variant: "destructive",
-                      })}
-                    >
-                      Anuller
-                    </button>
-                  </Link>
-                </>
-              ) : (
-                <Button
-                  type="submit"
+              <Button
+                type="submit"
+                variant="secondary"
+                size={isEdition ? "lg" : "default"}
+                disabled={isSubmitting}
+              >
+                {isSubmitting
+                  ? "Enregistrement..."
+                  : isEdition
+                    ? "Sauvegarder"
+                    : "Ajouter le livre"}
+              </Button>
+              {isEdition && (
+                <Link
+                  href={`/book/${selectedBook.id}`}
                   className={buttonVariants({
-                    variant: "secondary",
+                    size: "lg",
+                    variant: "destructive",
                   })}
                 >
-                  Ajouter le livre
-                </Button>
+                  Annuler
+                </Link>
               )}
             </div>
           </div>
@@ -840,7 +444,11 @@ function NewForm({ selectedBook }: NewFormProps) {
       {isSuccessModalOpen && (
         <SuccessModal
           onClose={() => setSuccessModalOpen(false)}
-          successMessage={successMessage}
+          successMessage={
+            isEdition
+              ? "Le livre a été modifié avec succès !"
+              : "Le livre a été ajouté avec succès !"
+          }
           isOpen={isSuccessModalOpen}
           isEdition={isEdition}
         />
@@ -848,4 +456,5 @@ function NewForm({ selectedBook }: NewFormProps) {
     </>
   );
 }
+
 export default NewForm;

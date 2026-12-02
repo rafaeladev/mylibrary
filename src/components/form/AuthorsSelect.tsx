@@ -26,6 +26,7 @@ const AuthorsSelect: React.FC<AuthorsSelectProps> = React.memo(
     return (
       <CreatableSelect
         isMulti
+        instanceId="authors-select"
         name="authors"
         options={selectOptions as any}
         value={value}
