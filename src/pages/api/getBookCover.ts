@@ -1,30 +1,23 @@
 // pages/api/getBookCover.ts
-import axios from "axios";
-import { NextApiRequest, NextApiResponse } from "next";
+import type { NextApiRequest, NextApiResponse } from "next";
+import { findCoverUrl } from "@/lib/findCover";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
-  const { bookTitle } = req.query;
-
-  try {
-    const response = await axios.get<{
-      items: { volumeInfo: { imageLinks: { thumbnail: string } } }[];
-    }>("https://www.googleapis.com/books/v1/volumes", {
-      params: {
-        q: bookTitle,
-      },
-    });
-
-    if (response.data.items && response.data.items.length > 0) {
-      const coverUrl = response.data.items[0].volumeInfo.imageLinks.thumbnail;
-      res.status(200).json(coverUrl);
-    } else {
-      res.status(404).json("Aucune information sur le livre trouvée.");
-    }
-  } catch (error) {
-    console.error(
-      "Erreur lors de la recherche de la couverture du livre",
-      error,
-    );
-    res.status(500).json("Erreur interne du serveur.");
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
+  const title =
+    typeof req.query.bookTitle === "string" ? req.query.bookTitle.trim() : "";
+  if (!title) {
+    return res.status(400).json("Indiquez un titre.");
   }
-};
+
+  const coverUrl = await findCoverUrl(title, {
+    googleApiKey: process.env.GOOGLE_BOOKS_API_KEY,
+  });
+
+  if (!coverUrl) {
+    return res.status(404).json("Aucune couverture trouvée pour ce titre.");
+  }
+  return res.status(200).json(coverUrl);
+}
