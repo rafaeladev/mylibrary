@@ -27,7 +27,8 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="boder-gray-200 z-30  m-0 mt-auto flex  w-full flex-col bg-footer-vector p-0 text-mc-violet transition-all">
+      {/* relative + z-40 : le footer passe devant Kiki (z-30), dont les nuages se cachent derrière sa bordure */}
+      <footer className="relative z-40 m-0 mt-auto flex w-full flex-col bg-footer-vector p-0 text-mc-violet transition-all">
         {showScrollButton && (
           <button
             className="fixed bottom-6 right-6 z-50 rounded-full bg-mc-violet p-2 text-mc-white shadow-md transition-all duration-300 hover:bg-mc-rose focus:outline-none "

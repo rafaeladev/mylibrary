@@ -47,7 +47,8 @@ const KikisImage: React.FC<KikisImageProps> = (props) => {
         src={kiki}
         alt="kikis"
         priority={true}
-        className="absolute -left-2/4 bottom-1/4 z-30 mx-auto h-64 w-auto sm:static sm:mb-[-75px] sm:h-full  sm:w-full"
+        // bottom-16 (mobile) : les nuages descendent sous la bordure déchirée du footer
+        className="absolute -left-2/4 bottom-16 z-30 mx-auto h-64 w-auto sm:static sm:mb-[-75px] sm:h-full sm:w-full"
         style={{
           maxWidth: "1500px",
         }}
