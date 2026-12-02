@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import axios from "axios";
-import { useMediaQuery } from "react-responsive";
+import { useScreenSize } from "@/lib/useScreenSize";
 import BookCover from "../BookCover";
 import { FilterType } from "@/app/page";
 import { Progress } from "@/components/ui/progress";
@@ -50,10 +50,7 @@ function BookShelves({ filters }: BookShelvesProps) {
   }, [filters]);
 
   // Media query pour changer la mise en page
-  const isTablet = useMediaQuery({
-    query: "(min-width: 768px) and (max-width: 1024px)",
-  });
-  const isMobile = useMediaQuery({ query: "(max-width: 767px)" });
+  const { isMobile, isTablet } = useScreenSize();
 
   // Page progress
   // Avancement visuel pendant le fetch

@@ -3,7 +3,7 @@ import axios from "axios";
 import { FilterType } from "@/app/page";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "react-responsive";
+import { useScreenSize } from "@/lib/useScreenSize";
 import { ChevronRight } from "lucide-react";
 import { X } from "lucide-react";
 
@@ -37,10 +37,7 @@ const Filter: FC<FilterProps> = ({ filters, setFilters }) => {
 
   const [isCollapsed, setIsCollapsed] = useState(true);
 
-  const isMobile = useMediaQuery({ query: "(max-width: 767px)" });
-  const isTablet = useMediaQuery({
-    query: "(min-width: 768px) and (max-width: 1024px)",
-  });
+  const { isMobile, isTablet } = useScreenSize();
 
   useEffect(() => {
     const fetchData = async () => {
