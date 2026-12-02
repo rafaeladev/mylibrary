@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import KikisImage from "@/components/KikisImage";
+import { INTRO_SCRIPT } from "@/lib/introScript";
 
 export default function RootLayout({
   children,
@@ -22,6 +23,8 @@ export default function RootLayout({
             __html: "document.documentElement.classList.add('js')",
           }}
         />
+        {/* Rideau d'arrivée : décidé avant l'affichage (une fois par visite) */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body>
         <div className="grid-rows-layout grid min-h-screen">

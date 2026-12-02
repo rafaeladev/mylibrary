@@ -3,6 +3,7 @@ import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import BookShelves from "@/components/bookShelves/BookShelves";
 import Filter from "@/components/filter/Filter";
 import Reveal from "@/components/Reveal";
+import IntroCurtain from "@/components/IntroCurtain";
 import Image from "next/image";
 import Banners from "/public/images/Title.svg";
 
@@ -18,6 +19,7 @@ const Page = () => {
 
   return (
     <>
+      <IntroCurtain />
       <Reveal>
         <figure
           data-reveal-item

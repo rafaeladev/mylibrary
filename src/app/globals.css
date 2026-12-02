@@ -10,6 +10,15 @@
   }
 }
 
+/* Rideau d'arrivée sur l'accueil (IntroCurtain) : affiché seulement quand le script
+   du <head> a posé la classe .intro (première arrivée de la visite). */
+.intro-curtain {
+  display: none;
+}
+.intro .intro-curtain {
+  display: block;
+}
+
 /* vert : 79, 28%, 44% */
 /* rose : 343, 37%, 49% */
 /* marrom :18, 36%, 51% */
