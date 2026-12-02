@@ -105,7 +105,7 @@ function BookCard({
               d'un domaine que next/image refuserait (non listé dans next.config.js) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={img}
+            src={img || "/default-placeholder.png"}
             alt={`Couverture de ${title}`}
             width={180}
             height={250}
