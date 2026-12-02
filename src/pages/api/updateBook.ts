@@ -1,10 +1,8 @@
 // api/modifyBook.ts
 
 import type { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
+import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/apiAuth";
-
-const prisma = new PrismaClient();
 
 export default async function handler(
   req: NextApiRequest,
@@ -116,7 +114,5 @@ export default async function handler(
   } catch (error) {
     console.error("Erreur lors de la modification du livre :", error);
     res.status(500).json({ message: "Internal Server Error" });
-  } finally {
-    await prisma.$disconnect();
   }
 }

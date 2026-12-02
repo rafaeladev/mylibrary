@@ -1,12 +1,10 @@
 // models/category.ts
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from "@/lib/prisma";
 
 export const getCategory = async () => {
-    return prisma.category.findMany();
+  return prisma.category.findMany();
 };
 
 export const getUniqueCategory = async (categoryId: number) => {
-    return prisma.category.findUnique({ where: { id: categoryId } });
+  return prisma.category.findUnique({ where: { id: categoryId } });
 };

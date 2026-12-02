@@ -1,9 +1,7 @@
 // Importez les dépendances nécessaires
 import { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
+import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/apiAuth";
-
-const prisma = new PrismaClient();
 
 // Définissez la fonction de gestionnaire pour l'ajout d'un nouvel auteur
 export default async function handler(
