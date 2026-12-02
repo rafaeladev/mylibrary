@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getType } from "../../models/type";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const type = await getType();
     res.status(200).json(type);
@@ -12,4 +15,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     console.error("Erreur lors de la recherche des types", error);
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}

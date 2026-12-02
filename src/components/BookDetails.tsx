@@ -23,25 +23,23 @@ interface BookDetailsProps {
   bookId: number;
 }
 
+async function getAuthorsForBook(bookId: number): Promise<string[]> {
+  try {
+    const authorsResponse = await axios.get<string[]>(
+      `/api/getAuthorsForBook?bookId=${bookId}`,
+    );
+    return authorsResponse.data;
+  } catch (error) {
+    console.error("Erreur lors de la récupération des auteurs", error);
+    return [];
+  }
+}
+
 export default function BookDetails({ bookId }: BookDetailsProps) {
   const { data: session } = useSession();
   const userId = session?.user?.id;
 
   const [bookDetails, setBookDetails] = useState<Books | null>(null);
-
-  async function getAuthorsForBook(bookId: number): Promise<string[]> {
-    try {
-      const authorsResponse = await axios.get(
-        `/api/getAuthorsForBook?bookId=${bookId}`,
-      );
-
-      // console.log('authorsResponse:', authorsResponse);
-      return authorsResponse.data.map((author: any) => author);
-    } catch (error) {
-      console.error("Erreur lors de la récupération des auteurs", error);
-      return [];
-    }
-  }
 
   // Fonction pour chercher les données dans la BD prisma et afficher
   useEffect(() => {
@@ -89,7 +87,7 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
     };
 
     fetchData();
-  }, []);
+  }, [bookId]);
 
   // Gestion edition
   const [selectedBook, setSelectedBook] = useState<Books | null>(null);

@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getUniqueType } from "../../models/type";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const typeId = parseInt(req.query.typeId as string, 10);
     const type = await getUniqueType(typeId);
@@ -13,4 +16,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     console.error("Erreur lors de la recherche du type", error);
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}

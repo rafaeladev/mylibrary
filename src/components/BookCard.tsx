@@ -101,7 +101,15 @@ function BookCard({
             "max-auto mb-8 flex items-center justify-center sm:mb-auto "
           }
         >
-          <img src={img} alt={"Cover Page"} width={180} height={250} />
+          {/* <img> volontaire : la couverture peut venir d'une URL saisie à la main,
+              d'un domaine que next/image refuserait (non listé dans next.config.js) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={img}
+            alt={`Couverture de ${title}`}
+            width={180}
+            height={250}
+          />
         </figure>
         <div className="col-span-2 text-left text-mc-violet">
           <div>

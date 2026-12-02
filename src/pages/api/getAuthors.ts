@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getAuthors } from "../../models/author";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const filter = req.query.filter as string | undefined;
 
@@ -35,4 +38,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     console.error("Erreur lors de la recherche des auteurs", error);
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}

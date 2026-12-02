@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getUniqueBook } from "../../models/book";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const bookId = parseInt(req.query.bookId as string, 10);
     const book = await getUniqueBook(bookId);
@@ -12,4 +15,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   } catch (error) {
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}

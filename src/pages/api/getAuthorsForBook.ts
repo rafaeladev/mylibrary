@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getAuthorsForBook } from "../../models/author";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const bookId = parseInt(req.query.bookId as string, 10);
     const authors = await getAuthorsForBook(bookId);
@@ -14,4 +17,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     console.error("Erreur lors de la recherche des auteurs", error);
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}

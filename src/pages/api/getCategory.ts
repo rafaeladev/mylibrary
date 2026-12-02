@@ -4,7 +4,10 @@ import prisma from "@/lib/prisma";
 
 import { getCategory } from "../../models/category";
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const category = await getCategory();
     res.status(200).json(category);
@@ -12,4 +15,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     console.error("Erreur lors de la recherche des auteurs", error);
     res.status(500).json("Erreur interne du serveur.");
   }
-};
+}
