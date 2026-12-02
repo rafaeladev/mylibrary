@@ -14,7 +14,7 @@ Bibliela est ma bibliothèque personnelle en ligne. Chaque livre, BD, comic ou m
 
 ## Stack technique
 
-- [Next.js 14](https://nextjs.org/) (App Router pour les pages, Pages Router pour les routes d'API) et TypeScript
+- [Next.js 15](https://nextjs.org/) et React 19 (App Router pour les pages, Pages Router pour les routes d'API), TypeScript
 - [Prisma](https://www.prisma.io/) sur PostgreSQL (Neon, via Vercel)
 - [NextAuth](https://next-auth.js.org/) pour l'authentification OAuth
 - Tailwind CSS, composants [shadcn/ui](https://ui.shadcn.com/) et Radix
