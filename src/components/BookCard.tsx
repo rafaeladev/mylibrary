@@ -16,7 +16,6 @@ import { buttonVariants } from "@/components/ui/button";
 
 import Image from "next/image";
 import DeleteBookModal from "./DeleteBookModal";
-import { useSession } from "next-auth/react";
 
 interface NextConfig {
   publicRuntimeConfig: {
@@ -26,6 +25,8 @@ interface NextConfig {
 }
 
 interface CardCompProps {
+  /** Affiche les boutons Modifier et Supprimer (livre de l'utilisateur connecté). */
+  canEdit: boolean;
   handleEditBook: (book: {
     id: number;
     title: string;
@@ -51,6 +52,7 @@ interface CardCompProps {
 }
 
 function BookCard({
+  canEdit,
   handleEditBook,
   id,
   title,
@@ -70,10 +72,6 @@ function BookCard({
   }
   // suprimer des livres
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
-
-  // user
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
 
   const handleDeleteClick = () => {
     // Ouvrir le modal lorsque l'utilisateur clique sur "Supprimer"
@@ -168,7 +166,7 @@ function BookCard({
             <p>{description}</p>
           </div>
 
-          {userId === 1 && (
+          {canEdit && (
             <div className="z-10 mx-auto mt-4 flex w-1/2 flex-col justify-center gap-2 pt-0 align-middle sm:mx-0 sm:w-fit sm:flex-row sm:justify-start sm:gap-10 sm:pt-4">
               {/* Bouton Modifier */}
               <Link href={`/modifier/${id}`} className="w-full">
