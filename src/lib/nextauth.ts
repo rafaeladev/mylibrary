@@ -17,7 +17,8 @@ export const authOptions = {
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
   ],
-  secret: process.env.AUTH_SECRET || "12345", // Ajoutez cette ligne
+  // Pas de valeur par défaut : sans secret, NextAuth refuse de démarrer en production.
+  secret: process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET,
   callbacks: {
     session({ session, user }: any) {
       if (!session.user) return session;

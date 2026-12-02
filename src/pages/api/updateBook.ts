@@ -2,6 +2,7 @@
 
 import type { NextApiRequest, NextApiResponse } from "next";
 import { PrismaClient } from "@prisma/client";
+import { requireUserId } from "@/lib/apiAuth";
 
 const prisma = new PrismaClient();
 
@@ -13,6 +14,9 @@ export default async function handler(
     return res.status(405).json({ message: "Method Not Allowed" });
   }
 
+  const userId = await requireUserId(req, res);
+  if (userId === null) return;
+
   try {
     const data = req.body;
 
@@ -22,6 +26,12 @@ export default async function handler(
 
     if (!existingBook) {
       return res.status(404).json({ message: "Book not found" });
+    }
+
+    if (existingBook.userId !== userId) {
+      return res
+        .status(403)
+        .json({ message: "Ce livre ne vous appartient pas" });
     }
 
     const typeData = {

@@ -1,6 +1,7 @@
 // Importez les dépendances nécessaires
 import { NextApiRequest, NextApiResponse } from "next";
 import { PrismaClient } from "@prisma/client";
+import { requireUserId } from "@/lib/apiAuth";
 
 const prisma = new PrismaClient();
 
@@ -10,6 +11,9 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   if (req.method === "POST") {
+    const userId = await requireUserId(req, res);
+    if (userId === null) return;
+
     try {
       const { name }: { name: string } = req.body;
 

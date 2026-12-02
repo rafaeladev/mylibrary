@@ -2,6 +2,7 @@
 
 import type { NextApiRequest, NextApiResponse } from "next";
 import { PrismaClient } from "@prisma/client";
+import { requireUserId } from "@/lib/apiAuth";
 
 const prisma = new PrismaClient();
 
@@ -12,6 +13,9 @@ export default async function handler(
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method Not Allowed" });
   }
+
+  const userId = await requireUserId(req, res);
+  if (userId === null) return;
 
   try {
     const data = req.body;
@@ -60,7 +64,7 @@ export default async function handler(
         status: data.status,
         favorite: data.favorite,
         rate: data.rate,
-        user: { connect: { id: data.id } },
+        user: { connect: { id: userId } },
       },
     });
     // console.log("Après la requête à la base de données");
