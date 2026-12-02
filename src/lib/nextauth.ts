@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import GitHubProvider from "next-auth/providers/github";
@@ -31,12 +32,26 @@ export const authOptions = {
   },
 };
 
+/**
+ * Session de l'utilisateur pour l'affichage (barre de navigation).
+ * Si NextAuth est mal configuré (NEXTAUTH_SECRET absent, par exemple), on
+ * journalise l'erreur et on affiche le site comme pour une visiteuse non
+ * connectée, au lieu de faire échouer toutes les pages.
+ * Les routes d'écriture ne passent pas par ici : elles refusent la requête.
+ */
 export const getAuthSession = async () => {
-  const authSession = await getServerSession(authOptions);
-  return authSession;
+  try {
+    return await getServerSession(authOptions);
+  } catch (error) {
+    // Laisse passer les erreurs internes de Next (rendu dynamique, redirections),
+    // sinon les pages seraient figées au build en version « non connectée ».
+    unstable_rethrow(error);
+    console.error("Session indisponible (configuration NextAuth ?)", error);
+    return null;
+  }
 };
 
 export const getAuthSessionId = async () => {
-  const authSession = await getServerSession(authOptions);
+  const authSession = await getAuthSession();
   return authSession?.user?.id ?? null;
 };
