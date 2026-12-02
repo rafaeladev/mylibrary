@@ -11,6 +11,7 @@ import {
 import Link from "next/link.js";
 
 import Image from "next/image";
+import { coverImageProps } from "@/lib/coverImage";
 
 interface CardCompProps {
   id: number;
@@ -31,13 +32,12 @@ function BookCover({
         <Link href={`/book/${id}`}>
           <CardContent>
             <Image
-              src={img}
+              {...coverImageProps(img)}
               width={500}
               height={500}
               alt={`${id} image`}
               className="book-cover"
             />
-            {/* <img src={img} height={200} alt={`${id} image`} /> */}
           </CardContent>
         </Link>
       </Card>

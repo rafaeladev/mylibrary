@@ -1,12 +1,12 @@
 // next.config.js
+// Domaines de couvertures que next/image peut optimiser (liste partagée avec
+// src/lib/coverImage.ts, qui affiche les autres sans optimisation).
+const coverHosts = require("./src/lib/cover-hosts.json");
+
 const nextConfig = {
   images: {
     // Pas de protocole imposé : des couvertures anciennes sont en http.
-    remotePatterns: [
-      { hostname: "books.google.com" },
-      { hostname: "images-na.ssl-images-amazon.com" },
-      { hostname: "covers.openlibrary.org" },
-    ],
+    remotePatterns: coverHosts.map((hostname) => ({ hostname })),
   },
 };
 
