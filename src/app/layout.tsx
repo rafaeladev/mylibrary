@@ -12,7 +12,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning : la classe "js" est ajoutée par le script ci-dessous
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Signale que JavaScript tourne, avant l'affichage : les éléments animés
+            au scroll (Reveal) peuvent alors être cachés sans scintillement. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+      </head>
       <body>
         <div className="grid-rows-layout grid min-h-screen">
           <header className=" w-full">

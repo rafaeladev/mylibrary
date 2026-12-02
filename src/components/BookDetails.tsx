@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import BookCard from "../components/BookCard";
+import Reveal from "./Reveal";
 
 import { useSession } from "next-auth/react";
 
@@ -104,7 +105,7 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
   const canEdit = typeof userId === "number" && bookDetails.ownerId === userId;
 
   return (
-    <>
+    <Reveal watch={`${bookDetails.id}:${canEdit}`}>
       <BookCard
         canEdit={canEdit}
         handleEditBook={(book) =>
@@ -134,6 +135,6 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
         status={bookDetails.status}
         rate={bookDetails.rate}
       />
-    </>
+    </Reveal>
   );
 }

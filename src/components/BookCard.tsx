@@ -97,6 +97,7 @@ function BookCard({
     <Card className="w-full" key={id}>
       <CardContent className="mb-24 grid grid-cols-1  sm:mb-36 sm:grid-cols-3 sm:gap-x-8 sm:px-16">
         <figure
+          data-reveal-item
           className={
             "max-auto mb-8 flex items-center justify-center sm:mb-auto "
           }
@@ -112,16 +113,16 @@ function BookCard({
           />
         </figure>
         <div className="col-span-2 text-left text-mc-violet">
-          <div>
+          <div data-reveal-item>
             <h3 className="uppercase text-mc-beige">TITRE</h3>
             <CardTitle className="pl-2">{title}</CardTitle>
           </div>
           <div className={"grid grid-cols-2 grid-rows-3 gap-y-6 py-6"}>
-            <div>
+            <div data-reveal-item>
               <h3 className="uppercase text-mc-beige">auteur(s)</h3>
               <p className="pl-2">{authors}</p>
             </div>
-            <div>
+            <div data-reveal-item>
               <h3 className="uppercase text-mc-beige">Statut</h3>
               <span
                 className={`pl-2 ${status ? "text-mc-green" : "text-mc-rose"}`}
@@ -129,12 +130,12 @@ function BookCard({
                 {status ? "Dans la bilbiothèque" : "Prété"}
               </span>
             </div>
-            <div>
+            <div data-reveal-item>
               <h3 className="uppercase text-mc-beige">Notation</h3>
 
               <ul className="flex gap-1">{divRate}</ul>
             </div>
-            <div className={`mb-auto text-mc-violet`}>
+            <div data-reveal-item className={`mb-auto text-mc-violet`}>
               {favorite && (
                 <span className="uppercase text-mc-beige">COUP DE CEUR</span>
               )}
@@ -152,23 +153,26 @@ function BookCard({
                 />
               ) : null}
             </div>
-            <div>
+            <div data-reveal-item>
               <h3 className="uppercase text-mc-beige">Type</h3>
               <p className="pl-2">{type}</p>
             </div>
-            <div>
+            <div data-reveal-item>
               <h3 className="uppercase text-mc-beige">Catégorie</h3>
               <p className="pl-2">{category}</p>
             </div>
           </div>
 
-          <div>
+          <div data-reveal-item>
             <h3 className="uppercase text-mc-beige">Description</h3>
             <p>{description}</p>
           </div>
 
           {canEdit && (
-            <div className="z-10 mx-auto mt-4 flex w-1/2 flex-col justify-center gap-2 pt-0 align-middle sm:mx-0 sm:w-fit sm:flex-row sm:justify-start sm:gap-10 sm:pt-4">
+            <div
+              data-reveal-item
+              className="z-10 mx-auto mt-4 flex w-1/2 flex-col justify-center gap-2 pt-0 align-middle sm:mx-0 sm:w-fit sm:flex-row sm:justify-start sm:gap-10 sm:pt-4"
+            >
               {/* Bouton Modifier */}
               <Link href={`/modifier/${id}`} className="w-full">
                 <button

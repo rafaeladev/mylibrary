@@ -24,7 +24,8 @@ function BookCover({
   img,
 }: CardCompProps) {
   return (
-    <div>
+    // data-reveal-item : apparition au scroll gérée par <Reveal> dans BookShelves
+    <div data-reveal-item>
       <Card
         className="lg:max-w-36 h-200px w-32 bg-mc-white drop-shadow-std transition-all hover:bg-mc-beige sm:w-36"
         key={id}

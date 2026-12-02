@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Apparitions au scroll (composant Reveal) : cachés jusqu'à l'animation,
+   seulement si JavaScript tourne (classe .js) et si le mouvement n'est pas réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal-item] {
+    visibility: hidden;
+  }
+}
+
 /* vert : 79, 28%, 44% */
 /* rose : 343, 37%, 49% */
 /* marrom :18, 36%, 51% */

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import axios from "axios";
 import { useScreenSize } from "@/lib/useScreenSize";
 import BookCover from "../BookCover";
+import Reveal from "@/components/Reveal";
 import { FilterType } from "@/app/page";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
@@ -271,13 +272,20 @@ function BookShelves({ filters }: BookShelvesProps) {
         </div>
       ) : (
         <>
-          <div className="fle-col bg--cover flex w-full max-w-2xl flex-wrap">
+          {/* Les couvertures (data-reveal-item dans BookCover) apparaissent au scroll ;
+              watch relance l'animation quand la page ou les livres affichés changent. */}
+          <Reveal
+            className="fle-col bg--cover flex w-full max-w-2xl flex-wrap"
+            watch={`${currentPage}:${booksChunks
+              .map((chunk) => chunk.map((book) => book.id).join(","))
+              .join("|")}`}
+          >
             {booksList.length > 0 ? (
               booksThisPage
             ) : !isLoading && hasFetchedOnce ? (
               <p>Pas de livres trouvés avec la recherche</p>
             ) : null}
-          </div>
+          </Reveal>
           {booksList.length > 0 && (
             <div className="mx-auto mb-2  h-2 max-w-2xl bg-mc-beige sm:h-6"></div>
           )}
