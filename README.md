@@ -55,7 +55,8 @@ Toutes sont listées dans [.env.example](.env.example).
 
 | Variable | Rôle |
 | --- | --- |
-| `DATABASE_URL` | Connexion PostgreSQL utilisée par Prisma |
+| `POSTGRES_PRISMA_URL` | Connexion PostgreSQL poolée, utilisée par l'application |
+| `POSTGRES_URL_NON_POOLING` | Connexion directe, utilisée par les migrations Prisma |
 | `NEXTAUTH_URL` | URL du site (http://localhost:3000 en local) |
 | `NEXTAUTH_SECRET` | Secret des sessions ; obligatoire en production |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Application OAuth GitHub |
