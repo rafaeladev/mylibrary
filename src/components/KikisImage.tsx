@@ -3,6 +3,10 @@ import React from "react";
 import Image from "next/image";
 import kiki from "/public/images/kikis-broom-nuage 3.svg";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
 type KikisImageProps = React.ImgHTMLAttributes<HTMLImageElement>;
 
 const KikisImage: React.FC<KikisImageProps> = (props) => {
@@ -12,28 +16,28 @@ const KikisImage: React.FC<KikisImageProps> = (props) => {
   React.useEffect(() => {
     if (!kikisImage.current || !divKiki.current) return;
 
-    // 1) Rendre le conteneur invisible AVANT toute manip (évite le flash)
-    /*  gsap.set(kikisImage.current, { autoAlpha: 0, yPercent: 100 }); */
-
-    gsap.timeline({}).fromTo(
-      kikisImage.current,
-      {
-        autoAlpha: 0,
-        yPercent: 100,
-      },
-      {
-        duration: 1.2,
-        autoAlpha: 1,
-        yPercent: 0,
-        ease: "expo.out",
-        stagger: 0.04,
-        scrollTrigger: {
-          trigger: divKiki.current,
-          start: "center center", // animation starts when the middle of the image is at the center of the viewport
-          immediateRender: false,
+    // Kiki reste cachée puis monte quand le bas de page entre à l'écran.
+    // Déclenchement à 85 % de la hauteur : le bas de page n'atteint pas
+    // toujours le milieu de l'écran, l'animation ne partirait jamais.
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        kikisImage.current,
+        { autoAlpha: 0, yPercent: 100 },
+        {
+          duration: 1.2,
+          autoAlpha: 1,
+          yPercent: 0,
+          ease: "expo.out",
+          scrollTrigger: {
+            trigger: divKiki.current,
+            start: "top 85%",
+            once: true,
+          },
         },
-      },
-    );
+      );
+    });
+
+    return () => ctx.revert();
   }, []);
 
   return (
