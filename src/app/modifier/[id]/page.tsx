@@ -3,31 +3,15 @@ import NewForm from "@/components/form/NewForm";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import PageTitle from "@/components/PageTitle";
+import type { EditableBook } from "@/lib/bookForm";
 import { SessionProvider } from "next-auth/react";
+import { useParams } from "next/navigation";
 
-interface pageProps {
-  params: { id: number };
-}
-
-interface Books {
-  id: number;
-  title: string;
-  description: string;
-  imgUrl: string;
-  favorite: boolean;
-  authors: string[];
-  type: string;
-  category: string;
-  status: boolean;
-  rate: number;
-}
-
-const Page: React.FC<pageProps> = ({ params }) => {
-  // Your component logic here
-  const bookId = params.id;
+const Page = () => {
+  const bookId = Number(useParams<{ id: string }>()?.id);
 
   // Gestion edition
-  const [selectedBook, setSelectedBook] = useState<Books | null>(null);
+  const [selectedBook, setSelectedBook] = useState<EditableBook | null>(null);
 
   async function getAuthorsForBook(bookId: number): Promise<string[]> {
     try {
@@ -67,13 +51,13 @@ const Page: React.FC<pageProps> = ({ params }) => {
         const authors = await getAuthorsForBook(booksResponse.id);
 
         // Transformation du modèle PrismaBook en modèle Book
-        const showedBook: Books = {
+        const showedBook: EditableBook = {
           id: booksResponse.id,
           title: booksResponse.title,
           description: booksResponse.description || "",
           imgUrl: booksResponse.image || "",
           favorite: booksResponse.favorite || false,
-          authors: authors || "Unknown Authors",
+          authors,
           type: type?.name || "Unknown Type",
           category: category?.name || "Unknown Category",
           status: booksResponse.status,

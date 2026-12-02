@@ -1,9 +1,8 @@
 // api/modifyBook.ts
 
 import type { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from "@/lib/prisma";
+import { requireUserId } from "@/lib/apiAuth";
 
 export default async function handler(
   req: NextApiRequest,
@@ -12,6 +11,9 @@ export default async function handler(
   if (req.method !== "PUT") {
     return res.status(405).json({ message: "Method Not Allowed" });
   }
+
+  const userId = await requireUserId(req, res);
+  if (userId === null) return;
 
   try {
     const data = req.body;
@@ -22,6 +24,12 @@ export default async function handler(
 
     if (!existingBook) {
       return res.status(404).json({ message: "Book not found" });
+    }
+
+    if (existingBook.userId !== userId) {
+      return res
+        .status(403)
+        .json({ message: "Ce livre ne vous appartient pas" });
     }
 
     const typeData = {
@@ -106,7 +114,5 @@ export default async function handler(
   } catch (error) {
     console.error("Erreur lors de la modification du livre :", error);
     res.status(500).json({ message: "Internal Server Error" });
-  } finally {
-    await prisma.$disconnect();
   }
 }

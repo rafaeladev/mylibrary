@@ -123,7 +123,6 @@ const Page = () => {
             scrollTrigger: {
               trigger: textCitation_1.current,
               start: "top 75%",
-              markers: true,
             },
           },
         );

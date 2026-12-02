@@ -1,9 +1,8 @@
 // api/createBook.ts
 
 import type { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from "@/lib/prisma";
+import { requireUserId } from "@/lib/apiAuth";
 
 export default async function handler(
   req: NextApiRequest,
@@ -12,6 +11,9 @@ export default async function handler(
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method Not Allowed" });
   }
+
+  const userId = await requireUserId(req, res);
+  if (userId === null) return;
 
   try {
     const data = req.body;
@@ -60,7 +62,7 @@ export default async function handler(
         status: data.status,
         favorite: data.favorite,
         rate: data.rate,
-        user: { connect: { id: data.id } },
+        user: { connect: { id: userId } },
       },
     });
     // console.log("Après la requête à la base de données");
@@ -104,7 +106,5 @@ export default async function handler(
   } catch (error) {
     console.error("Erreur lors de la création du livre :", error);
     res.status(500).json({ message: "Internal Server Error" });
-  } finally {
-    await prisma.$disconnect();
   }
 }

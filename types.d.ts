@@ -2,6 +2,6 @@ import next from "next";
 import type { DefaultUser } from "next-auth";
 declare module "next-auth" {
   interface Session {
-    user?: DefaultUser & { id: int };
+    user?: DefaultUser & { id: number };
   }
 }

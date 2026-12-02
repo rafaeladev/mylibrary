@@ -2,12 +2,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import BookCard from "../components/BookCard";
-import NewForm from "./form/NewForm";
 
 import { useSession } from "next-auth/react";
 
 interface Books {
   id: number;
+  ownerId: number | null;
   title: string;
   description: string;
   imgUrl: string;
@@ -25,13 +25,9 @@ interface BookDetailsProps {
 
 export default function BookDetails({ bookId }: BookDetailsProps) {
   const { data: session } = useSession();
-  const id = session?.user?.id;
+  const userId = session?.user?.id;
 
   const [bookDetails, setBookDetails] = useState<Books | null>(null);
-
-  // Modifying the book
-  const [editedBook, setEditedBook] = useState<Books | null>(null);
-  const isLoggedIn = true;
 
   async function getAuthorsForBook(bookId: number): Promise<string[]> {
     try {
@@ -74,6 +70,7 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
         // Transformation du modèle PrismaBook en modèle Book
         const showedBook: Books = {
           id: booksResponse.id,
+          ownerId: booksResponse.userId ?? null,
           title: booksResponse.title,
           description: booksResponse.description || "",
           imgUrl: booksResponse.image || "",
@@ -104,12 +101,18 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
   if (!bookDetails) {
     return <div>Loading...</div>;
   }
+
+  // Mêmes règles que l'API : seul le propriétaire du livre le modifie ou le supprime.
+  const canEdit = typeof userId === "number" && bookDetails.ownerId === userId;
+
   return (
     <>
       <BookCard
+        canEdit={canEdit}
         handleEditBook={(book) =>
           handleEditBook({
             id: book.id,
+            ownerId: bookDetails.ownerId,
             title: book.title,
             description: book.description,
             imgUrl: book.img,

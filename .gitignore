@@ -33,3 +33,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# env files (secrets)
+.env
+.env*.local
+!.env.example
+
+# prisma (client généré par `prisma generate`)
+/prisma/client

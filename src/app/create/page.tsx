@@ -3,7 +3,6 @@
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import PageTitle from "@/components/PageTitle";
 
-import BookForm from "@/components/form/BookForm";
 import NewForm from "@/components/form/NewForm";
 import { SessionProvider } from "next-auth/react";
 const page = () => {
